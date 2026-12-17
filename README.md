@@ -4,8 +4,8 @@ Full-stack **Bug Tracking & Issue Management Platform** built with the **MERN** 
 
 ## Live Deployment
 
-- **Frontend (Vercel):** [https://resolveit-rouge.vercel.app](https://resolveit-rouge.vercel.app)
-- **Backend API (Render):** [https://resolveit-ale7.onrender.com/api/v1](https://resolveit-ale7.onrender.com/api/v1)
+- **Live Application:** [https://resolveit-rouge.vercel.app](https://resolveit-rouge.vercel.app)
+- **API Base URL:** [https://resolveit-ale7.onrender.com/api/v1](https://resolveit-ale7.onrender.com/api/v1)
 - **API Health Check:** [https://resolveit-ale7.onrender.com/api/v1/health](https://resolveit-ale7.onrender.com/api/v1/health)
 
 ## Architecture Flowchart
