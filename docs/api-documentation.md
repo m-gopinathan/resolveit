@@ -70,6 +70,24 @@ Protected (`Authorization: Bearer <token>`). Returns the currently authenticated
 
 Protected (`Authorization: Bearer <token>`). Confirms logout for stateless JWT sessions.
 
+## Users
+
+### `GET /api/v1/users`
+
+Protected. Lists users (`id`, `name`, `email`, `role`, `avatar`) for membership and assignment selection. Supports `?search=`.
+
+## Projects
+
+All `/api/v1/projects` endpoints require authentication (`Authorization: Bearer <token>`).
+
+- `POST /api/v1/projects` — Create a project (creator becomes `owner` and initial member).
+- `GET /api/v1/projects` — List projects the user owns or belongs to (or all projects for `admin`). Supports `?search=`.
+- `GET /api/v1/projects/:id` — Get project details (requires membership or `admin`).
+- `PATCH /api/v1/projects/:id` — Update project `name` or `description` (`owner` or `admin` only).
+- `DELETE /api/v1/projects/:id` — Delete a project (`owner` or `admin` only).
+- `POST /api/v1/projects/:id/members` — Add member by `userId` or `email` (`owner` or `admin` only).
+- `DELETE /api/v1/projects/:id/members/:userId` — Remove member (`owner` or `admin` only; owner cannot be removed).
+
 ## Error Response Format
 
 Unmatched routes and operational errors return a consistent JSON structure:

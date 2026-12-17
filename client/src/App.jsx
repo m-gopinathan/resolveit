@@ -7,6 +7,7 @@ import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { ProjectsPage } from './pages/projects/ProjectsPage';
+import { ProjectDetailPage } from './pages/projects/ProjectDetailPage';
 import { IssuesPage } from './pages/issues/IssuesPage';
 import { ProfilePage } from './pages/profile/ProfilePage';
 
@@ -24,6 +25,7 @@ function App() {
             <Route element={<AppLayout />}>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/projects" element={<ProjectsPage />} />
+              <Route path="/projects/:id" element={<ProjectDetailPage />} />
               <Route path="/issues" element={<IssuesPage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>
