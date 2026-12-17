@@ -61,4 +61,4 @@ npm run build:client  # Vite production build
 
 - [Architecture](docs/architecture.md)
 - [API Documentation](docs/api-documentation.md)
-- [Code0 Usage Log](docs/code0-usage.md)
+- [Code Review Findings](docs/findings.md)
