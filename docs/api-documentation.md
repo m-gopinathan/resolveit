@@ -113,6 +113,15 @@ All endpoints require authentication (`Authorization: Bearer <token>`) and proje
 - `DELETE /api/v1/issues/:issueId/comments/:commentId` — Delete a comment (author, project owner, or admin only).
 - `GET /api/v1/activity` — List activity logs. Supports `?entityType=`, `?entityId=`, `?page=`, `?limit=`.
 
+## Notifications
+
+All `/api/v1/notifications` endpoints require authentication (`Authorization: Bearer <token>`).
+
+- `GET /api/v1/notifications` — List notifications for the current user (`notifications`, `unreadCount`, `pagination`).
+- `GET /api/v1/notifications/unread-count` — Get unread notification count (`unreadCount`).
+- `PATCH /api/v1/notifications/:id/read` — Mark a notification as read (recipient only).
+- `PATCH /api/v1/notifications/read-all` — Mark all unread notifications for the current user as read.
+
 ## Error Response Format
 
 Unmatched routes and operational errors return a consistent JSON structure:

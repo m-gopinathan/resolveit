@@ -18,6 +18,13 @@ vi.mock('../src/models/ActivityLog.js', () => ({
   },
 }));
 
+vi.mock('../src/models/Notification.js', () => ({
+  default: {
+    insertMany: vi.fn().mockResolvedValue([]),
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+}));
+
 vi.mock('../src/models/User.js', () => ({
   default: {
     findById: vi.fn(),

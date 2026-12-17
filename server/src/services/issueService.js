@@ -1,10 +1,12 @@
 import Issue from '../models/Issue.js';
 import Project from '../models/Project.js';
 import Comment from '../models/Comment.js';
+import Notification from '../models/Notification.js';
 import { USER_ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { assertValidObjectId } from '../utils/objectId.js';
 import { recordActivity } from './activityService.js';
+import { notifyUsers } from './notificationService.js';
 import { hasProjectAccess } from './projectService.js';
 
 const USER_FIELDS = 'name email role avatar';
@@ -116,6 +118,16 @@ export const createIssue = async (payload, currentUser) => {
     entityId: created._id,
     metadata: { title: populated.title, priority: populated.priority, status: populated.status },
   });
+
+  if (assigneeId) {
+    await notifyUsers({
+      recipientIds: [assigneeId],
+      actorId: currentUser._id,
+      message: `${currentUser.name} assigned you to "${populated.title}"`,
+      type: 'issue_assigned',
+      relatedIssueId: created._id,
+    });
+  }
 
   return formatIssue(populated);
 };
@@ -301,6 +313,33 @@ export const updateIssue = async (issueId, updates, currentUser) => {
     await Promise.all(activityLogs);
   }
 
+  const notificationPromises = [];
+  if (updates.status !== undefined && updates.status !== prevStatus) {
+    notificationPromises.push(
+      notifyUsers({
+        recipientIds: [issue.reporter, updated.assignee],
+        actorId: currentUser._id,
+        message: `${currentUser.name} updated "${updated.title}" status to ${updates.status}`,
+        type: 'issue_status_updated',
+        relatedIssueId: issue._id,
+      })
+    );
+  }
+  if (updates.assignee !== undefined && nextAssigneeId && nextAssigneeId !== prevAssigneeId) {
+    notificationPromises.push(
+      notifyUsers({
+        recipientIds: [nextAssigneeId],
+        actorId: currentUser._id,
+        message: `${currentUser.name} assigned you to "${updated.title}"`,
+        type: 'issue_assigned',
+        relatedIssueId: issue._id,
+      })
+    );
+  }
+  if (notificationPromises.length > 0) {
+    await Promise.all(notificationPromises);
+  }
+
   return formatIssue(updated);
 };
 
@@ -319,6 +358,9 @@ export const deleteIssue = async (issueId, currentUser) => {
     throw new AppError('Only the issue reporter, project owner, or an admin can delete this issue.', 403);
   }
 
-  await Comment.deleteMany({ issue: issue._id });
+  await Promise.all([
+    Comment.deleteMany({ issue: issue._id }),
+    Notification.deleteMany({ relatedIssue: issue._id }),
+  ]);
   await Issue.deleteOne({ _id: issue._id });
 };

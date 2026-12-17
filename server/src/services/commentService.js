@@ -4,6 +4,7 @@ import { USER_ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { assertValidObjectId } from '../utils/objectId.js';
 import { recordActivity } from './activityService.js';
+import { notifyUsers } from './notificationService.js';
 import { hasProjectAccess } from './projectService.js';
 
 const USER_FIELDS = 'name email role avatar';
@@ -80,6 +81,14 @@ export const createComment = async (issueId, { content }, currentUser) => {
     metadata: {
       issueTitle: issue.title,
     },
+  });
+
+  await notifyUsers({
+    recipientIds: [issue.reporter, issue.assignee],
+    actorId: currentUser._id,
+    message: `${currentUser.name} commented on "${issue.title}"`,
+    type: 'issue_commented',
+    relatedIssueId: issue._id,
   });
 
   const populated = await Comment.findById(created._id).populate('author', USER_FIELDS);

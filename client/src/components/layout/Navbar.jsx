@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronDown, LogOut, Menu, User } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { Badge, Dropdown } from '../common';
+import { NotificationBell } from '../notifications/NotificationBell';
 
 const ROUTE_TITLES = {
   '/': 'Dashboard',
@@ -64,6 +65,8 @@ export function Navbar({ onOpenSidebar }) {
             {user.role}
           </Badge>
         )}
+
+        <NotificationBell />
 
         <Dropdown
           items={userMenuItems}

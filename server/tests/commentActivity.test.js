@@ -44,6 +44,12 @@ vi.mock('../src/models/ActivityLog.js', () => ({
   },
 }));
 
+vi.mock('../src/models/Notification.js', () => ({
+  default: {
+    insertMany: vi.fn().mockResolvedValue([]),
+  },
+}));
+
 const OWNER_ID = '507f1f77bcf86cd799439011';
 const MEMBER_ID = '507f1f77bcf86cd799439022';
 const OUTSIDER_ID = '507f1f77bcf86cd799439033';
