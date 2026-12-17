@@ -6,11 +6,13 @@ import {
 } from '../../constants/issues';
 import { Button, ErrorMessage, Input, Modal, Select } from '../common';
 
+const EMPTY_PROJECTS = [];
+
 export function IssueFormModal({
   isOpen,
   onClose,
   onSubmit,
-  projects = [],
+  projects = EMPTY_PROJECTS,
   lockedProject = null,
   initialValues = null,
   title = 'Create Issue',
@@ -48,7 +50,9 @@ export function IssueFormModal({
       dueDate: initialValues?.dueDate ? initialValues.dueDate.slice(0, 10) : '',
     });
     setError('');
-  }, [isOpen, initialValues, lockedProject, projects]);
+    // Reset only when modal opens or target issue/project changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialValues?.id, lockedProject?.id]);
 
   const activeProject = useMemo(() => {
     if (lockedProject) return lockedProject;
