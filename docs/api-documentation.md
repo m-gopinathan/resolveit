@@ -98,6 +98,12 @@ All `/api/v1/issues` endpoints require authentication (`Authorization: Bearer <t
 - `PATCH /api/v1/issues/:id` — Update issue fields (`title`, `description`, `status`, `priority`, `type`, `assignee`, `dueDate`).
 - `DELETE /api/v1/issues/:id` — Delete an issue (`reporter`, project `owner`, or `admin` only).
 
+## Dashboard
+
+### `GET /api/v1/dashboard`
+
+Protected. Returns workspace summary counts (`totalProjects`, `totalIssues`, `openIssues`, `inProgressIssues`, `resolvedIssues`), `statusDistribution`, `priorityDistribution`, `projectSummaries`, and `recentIssues` scoped to the user's accessible projects.
+
 ## Error Response Format
 
 Unmatched routes and operational errors return a consistent JSON structure:
