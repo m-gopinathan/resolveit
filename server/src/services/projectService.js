@@ -139,6 +139,7 @@ export const deleteProject = async (projectId, currentUser) => {
     throw new AppError('Only the project owner or an admin can delete this project.', 403);
   }
 
+  await Issue.deleteMany({ project: project._id });
   await Project.deleteOne({ _id: project._id });
 };
 

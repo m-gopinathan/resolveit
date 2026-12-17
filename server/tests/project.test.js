@@ -5,6 +5,12 @@ import User from '../src/models/User.js';
 import Project from '../src/models/Project.js';
 import { signToken } from '../src/utils/jwt.js';
 
+vi.mock('../src/models/Issue.js', () => ({
+  default: {
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+}));
+
 vi.mock('../src/models/User.js', () => ({
   default: {
     findById: vi.fn(),
