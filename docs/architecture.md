@@ -2,24 +2,33 @@
 
 ## Overview
 
-ResolveIT uses a **modular monolithic** architecture with a clear separation between the React SPA (`client/`) and the Express REST API (`server/`).
+ResolveIT uses a **modular monolithic** architecture with clear separation between the React Single-Page Application (`client/`) and the Express REST API (`server/`).
+
+## Database Schema (MongoDB / Mongoose)
+
+- **Users:** `name`, `email` (unique), `passwordHash` (`select: false`), `role` (`admin` | `developer`), `avatar`, `timestamps`.
+- **Projects:** `name`, `description`, `owner` (ref `User`), `members` (ref `User[]`), `timestamps`.
+- **Issues:** `title`, `description`, `project` (ref `Project`), `reporter` (ref `User`), `assignee` (ref `User`), `status`, `priority`, `type`, `dueDate`, `timestamps`. Indexed on `{ project, status }`, `{ assignee }`, `{ reporter }`, `{ priority }`, `{ createdAt }`.
+- **Comments:** `issue` (ref `Issue`), `author` (ref `User`), `content`, `timestamps`.
+- **Notifications:** `recipient` (ref `User`), `message`, `type`, `relatedIssue` (ref `Issue`), `isRead`, `timestamps`.
+- **ActivityLogs:** `actor` (ref `User`), `action`, `entityType`, `entityId`, `metadata`, `timestamps`.
 
 ## Backend Layers (`server/src/`)
 
-- `config/` — Environment configuration (`env.js`) and database connection (`db.js`).
-- `routes/` — Express route definitions grouped under `/api/v1`.
-- `controllers/` — HTTP request parsing and response formatting.
-- `services/` — Business logic (introduced progressively in feature phases).
+- `config/` — Environment variables (`env.js`) and MongoDB connection (`db.js`).
+- `constants/` — Role and issue enums (`roles.js`, `issues.js`).
 - `models/` — Mongoose schemas and indexes.
-- `middleware/` — Authentication, authorization, validation, and centralized error handling (`errorHandler.js`).
-- `validators/` — Request payload validation.
-- `utils/` — Shared utilities (`AppError.js`).
-- `constants/` — Shared enums and constants.
+- `validators/` — Zod schemas for request validation and mass-assignment prevention.
+- `middleware/` — JWT authentication (`authenticate`), role checks (`authorize`), Zod validation (`validate`), and centralized error handling (`errorHandler.js`).
+- `services/` — Business logic, authorization checks, activity recording, and notification triggers.
+- `controllers/` — HTTP request/response handling.
+- `routes/` — Versioned REST endpoints under `/api/v1`.
 
 ## Frontend Layers (`client/src/`)
 
-- `components/` — Reusable UI primitives (`common/`) and domain components (`layout/`, `dashboard/`, `issues/`, `projects/`, `notifications/`).
+- `components/common/` — Reusable design-system primitives (`Button`, `Input`, `Select`, `Modal`, `ConfirmDialog`, `Badge`, `Card`, `Dropdown`, `Table`, `Pagination`, `LoadingSpinner`, `EmptyState`, `ErrorMessage`).
+- `components/layout/` — Responsive `AppLayout`, `Sidebar`, and `Navbar` (with `NotificationBell`).
 - `pages/` — Route-level views (`auth/`, `dashboard/`, `projects/`, `issues/`, `profile/`).
-- `services/` — Axios client (`api.js`) and API service modules.
-- `context/` & `hooks/` — State management and custom React hooks.
-- `routes/` — Route definitions and auth guards.
+- `services/` — Axios instance with Bearer token interceptor (`api.js`) and resource modules.
+- `context/` & `hooks/` — `AuthContext` and `useAuth` for JWT session persistence.
+- `routes/` — `ProtectedRoute` and `PublicRoute` guards.
