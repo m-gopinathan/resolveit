@@ -1,4 +1,5 @@
 import Project from '../models/Project.js';
+import Issue from '../models/Issue.js';
 import User from '../models/User.js';
 import { USER_ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
