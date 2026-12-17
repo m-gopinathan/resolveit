@@ -9,6 +9,7 @@
     "start:server": "npm --prefix server start",
     "build:client": "npm --prefix client run build",
     "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
     "lint:client": "npm --prefix client run lint"
   }
 }
