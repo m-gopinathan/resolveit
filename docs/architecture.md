@@ -2,7 +2,35 @@
 
 ## Overview
 
-ResolveIT uses a **modular monolithic** architecture with clear separation between the React Single-Page Application (`client/`) and the Express REST API (`server/`).
+ResolveIT uses a **modular monolithic** architecture with clear separation between the React Single-Page Application (`client/` deployed on Vercel) and the Express REST API (`server/` deployed on Render), backed by MongoDB Atlas.
+
+## System Architecture Flowchart
+
+```mermaid
+flowchart TD
+    Browser["Browser (React 19 + Vite + Tailwind)"] -->|"Axios + Bearer JWT"| Router["Express Router (/api/v1)"]
+    Router --> Security["CORS, Security Headers & Rate Limiter"]
+    Security --> Auth["authenticate & authorize Middleware"]
+    Auth --> Validate["Zod Request Validation"]
+    Validate --> Controllers["Controllers (HTTP Layer)"]
+    Controllers --> Services["Services (Business & Access Logic)"]
+    Services --> Models["Mongoose Models"]
+    Models --> Atlas[("MongoDB Atlas")]
+
+    Services -->|"On Issue / Comment Events"| Activity["ActivityLogs"]
+    Services -->|"On Assign / Status / Comment"| Notif["In-App Notifications"]
+```
+
+## Issue Lifecycle Flowchart
+
+```mermaid
+flowchart LR
+    Open["open"] --> InProgress["in_progress"]
+    InProgress --> InReview["in_review"]
+    InReview --> Resolved["resolved"]
+    Resolved --> Closed["closed"]
+    InReview --> InProgress
+```
 
 ## Database Schema (MongoDB / Mongoose)
 

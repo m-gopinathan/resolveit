@@ -2,6 +2,24 @@
 
 Full-stack **Bug Tracking & Issue Management Platform** built with the **MERN** stack (MongoDB, Express.js, React.js, Node.js).
 
+## Live Deployment
+
+- **Frontend (Vercel):** [https://resolveit-rouge.vercel.app](https://resolveit-rouge.vercel.app)
+- **Backend API (Render):** [https://resolveit-ale7.onrender.com/api/v1](https://resolveit-ale7.onrender.com/api/v1)
+- **API Health Check:** [https://resolveit-ale7.onrender.com/api/v1/health](https://resolveit-ale7.onrender.com/api/v1/health)
+
+## Architecture Flowchart
+
+```mermaid
+flowchart LR
+    User["User Browser"] -->|"HTTPS"| Client["React 19 + Vite SPA (Vercel)"]
+    Client -->|"REST JSON + Bearer JWT"| API["Express.js API (Render)"]
+    API -->|"CORS + Rate Limit + Zod"| MW["Auth & Validation Middleware"]
+    MW -->|"Business Logic"| Svc["Services Layer"]
+    Svc -->|"Mongoose ODM"| DB[("MongoDB Atlas")]
+    Svc -->|"Audit & Alerts"| Logs["ActivityLogs & Notifications"]
+```
+
 ## Key Features
 
 - **Authentication & Authorization:** Registration, login, `bcrypt` password hashing, JWT authentication, protected routes, and role/project-level access control (`admin`, `developer`).
@@ -61,4 +79,4 @@ npm run build:client  # Vite production build
 
 - [Architecture](docs/architecture.md)
 - [API Documentation](docs/api-documentation.md)
-- [Code Review Findings](docs/findings.md)
+- [CodeZero Usage](docs/CodeZeroUsage.md)
