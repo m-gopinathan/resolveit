@@ -88,6 +88,16 @@ All `/api/v1/projects` endpoints require authentication (`Authorization: Bearer 
 - `POST /api/v1/projects/:id/members` — Add member by `userId` or `email` (`owner` or `admin` only).
 - `DELETE /api/v1/projects/:id/members/:userId` — Remove member (`owner` or `admin` only; owner cannot be removed).
 
+## Issues
+
+All `/api/v1/issues` endpoints require authentication (`Authorization: Bearer <token>`).
+
+- `POST /api/v1/issues` — Create an issue in an accessible project (assignee must be a project member).
+- `GET /api/v1/issues` — List issues across accessible projects. Supports `?search=`, `?project=`, `?status=`, `?priority=`, `?type=`, `?assignee=`, `?sortBy=`, `?sortOrder=`, `?page=`, `?limit=`.
+- `GET /api/v1/issues/:id` — Get issue details (requires project access).
+- `PATCH /api/v1/issues/:id` — Update issue fields (`title`, `description`, `status`, `priority`, `type`, `assignee`, `dueDate`).
+- `DELETE /api/v1/issues/:id` — Delete an issue (`reporter`, project `owner`, or `admin` only).
+
 ## Error Response Format
 
 Unmatched routes and operational errors return a consistent JSON structure:

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ListTodo, Pencil, Trash2, UserPlus, X } from 'lucide-react';
+import { ArrowLeft, ListTodo, Pencil, Plus, Trash2, UserPlus, X } from 'lucide-react';
 import {
   Badge,
   Button,
@@ -14,9 +14,17 @@ import {
   ErrorMessage,
   LoadingSpinner,
   Select,
+  Table,
 } from '../../components/common';
+import {
+  IssuePriorityBadge,
+  IssueStatusBadge,
+  IssueTypeBadge,
+} from '../../components/issues/IssueBadges';
+import { IssueFormModal } from '../../components/issues/IssueFormModal';
 import { ProjectFormModal } from '../../components/projects/ProjectFormModal';
 import { useAuth } from '../../hooks/useAuth';
+import { issueService } from '../../services/issueService';
 import { projectService } from '../../services/projectService';
 import { userService } from '../../services/userService';
 
@@ -39,6 +47,22 @@ export function ProjectDetailPage() {
   const [memberToRemove, setMemberToRemove] = useState(null);
   const [removingMember, setRemovingMember] = useState(false);
 
+  const [issues, setIssues] = useState([]);
+  const [issuesLoading, setIssuesLoading] = useState(true);
+  const [createIssueOpen, setCreateIssueOpen] = useState(false);
+
+  const fetchProjectIssues = useCallback(async () => {
+    setIssuesLoading(true);
+    try {
+      const result = await issueService.listIssues({ project: id, limit: 20 });
+      setIssues(result.issues);
+    } catch {
+      // Errors on project fetch are handled separately.
+    } finally {
+      setIssuesLoading(false);
+    }
+  }, [id]);
+
   const fetchProject = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -54,7 +78,8 @@ export function ProjectDetailPage() {
 
   useEffect(() => {
     fetchProject();
-  }, [fetchProject]);
+    fetchProjectIssues();
+  }, [fetchProject, fetchProjectIssues]);
 
   const canManage = useMemo(() => {
     if (!project || !user) return false;
@@ -245,14 +270,76 @@ export function ProjectDetailPage() {
           </CardContent>
         </Card>
 
-        <div className="lg:col-span-2">
-          <EmptyState
-            icon={ListTodo}
-            title="Project issues coming in Phase 4"
-            description="Issues reported for this project will appear here with filtering, assignment, and status tracking."
-          />
+        <div className="lg:col-span-2 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-base font-semibold text-slate-900">
+              Project Issues ({issues.length})
+            </h3>
+            <Button size="sm" onClick={() => setCreateIssueOpen(true)}>
+              <Plus className="h-4 w-4" />
+              New Issue
+            </Button>
+          </div>
+
+          {issuesLoading ? (
+            <LoadingSpinner label="Loading project issues..." />
+          ) : issues.length === 0 ? (
+            <EmptyState
+              icon={ListTodo}
+              title="No issues in this project yet"
+              description="Report a bug, feature request, or task for this project."
+              action={
+                <Button size="sm" onClick={() => setCreateIssueOpen(true)}>
+                  <Plus className="h-4 w-4" />
+                  Create Issue
+                </Button>
+              }
+            />
+          ) : (
+            <Table
+              data={issues}
+              onRowClick={(row) => navigate(`/issues/${row.id}`)}
+              columns={[
+                {
+                  key: 'title',
+                  header: 'Title',
+                  render: (row) => <span className="font-medium text-slate-900">{row.title}</span>,
+                },
+                {
+                  key: 'type',
+                  header: 'Type',
+                  render: (row) => <IssueTypeBadge type={row.type} />,
+                },
+                {
+                  key: 'priority',
+                  header: 'Priority',
+                  render: (row) => <IssuePriorityBadge priority={row.priority} />,
+                },
+                {
+                  key: 'status',
+                  header: 'Status',
+                  render: (row) => <IssueStatusBadge status={row.status} />,
+                },
+                {
+                  key: 'assignee',
+                  header: 'Assignee',
+                  render: (row) => row.assignee?.name || 'Unassigned',
+                },
+              ]}
+            />
+          )}
         </div>
       </div>
+
+      <IssueFormModal
+        isOpen={createIssueOpen}
+        onClose={() => setCreateIssueOpen(false)}
+        onSubmit={async (payload) => {
+          await issueService.createIssue(payload);
+          fetchProjectIssues();
+        }}
+        lockedProject={project}
+      />
 
       <ProjectFormModal
         isOpen={editOpen}

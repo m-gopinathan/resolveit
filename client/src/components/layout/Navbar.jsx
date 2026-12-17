@@ -17,7 +17,11 @@ export function Navbar({ onOpenSidebar }) {
 
   const pageTitle =
     ROUTE_TITLES[location.pathname] ||
-    (location.pathname.startsWith('/projects/') ? 'Project Details' : 'ResolveIT');
+    (location.pathname.startsWith('/projects/')
+      ? 'Project Details'
+      : location.pathname.startsWith('/issues/')
+        ? 'Issue Details'
+        : 'ResolveIT');
 
   const initials = (user?.name || 'U')
     .split(' ')
