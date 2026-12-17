@@ -6,6 +6,18 @@ import Project from '../src/models/Project.js';
 import Issue from '../src/models/Issue.js';
 import { signToken } from '../src/utils/jwt.js';
 
+vi.mock('../src/models/Comment.js', () => ({
+  default: {
+    deleteMany: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+  },
+}));
+
+vi.mock('../src/models/ActivityLog.js', () => ({
+  default: {
+    create: vi.fn().mockResolvedValue({ _id: '507f1f77bcf86cd7994390bb' }),
+  },
+}));
+
 vi.mock('../src/models/User.js', () => ({
   default: {
     findById: vi.fn(),

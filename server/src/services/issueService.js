@@ -1,8 +1,10 @@
 import Issue from '../models/Issue.js';
 import Project from '../models/Project.js';
+import Comment from '../models/Comment.js';
 import { USER_ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { assertValidObjectId } from '../utils/objectId.js';
+import { recordActivity } from './activityService.js';
 import { hasProjectAccess } from './projectService.js';
 
 const USER_FIELDS = 'name email role avatar';
@@ -106,6 +108,15 @@ export const createIssue = async (payload, currentUser) => {
   });
 
   const populated = await findIssuePopulatedOrFail(created._id.toString());
+
+  await recordActivity({
+    actorId: currentUser._id,
+    action: 'issue_created',
+    entityType: 'issue',
+    entityId: created._id,
+    metadata: { title: populated.title, priority: populated.priority, status: populated.status },
+  });
+
   return formatIssue(populated);
 };
 
@@ -206,6 +217,10 @@ export const updateIssue = async (issueId, updates, currentUser) => {
     throw new AppError('You do not have access to update this issue.', 403);
   }
 
+  const prevStatus = issue.status;
+  const prevPriority = issue.priority;
+  const prevAssigneeId = getIdString(issue.assignee);
+
   if (updates.assignee !== undefined) {
     if (!updates.assignee) {
       issue.assignee = null;
@@ -229,6 +244,63 @@ export const updateIssue = async (issueId, updates, currentUser) => {
 
   await issue.save();
   const updated = await findIssuePopulatedOrFail(issueId);
+
+  const activityLogs = [];
+  if (updates.status !== undefined && updates.status !== prevStatus) {
+    activityLogs.push(
+      recordActivity({
+        actorId: currentUser._id,
+        action: 'issue_status_changed',
+        entityType: 'issue',
+        entityId: issue._id,
+        metadata: { from: prevStatus, to: updates.status },
+      })
+    );
+  }
+  if (updates.priority !== undefined && updates.priority !== prevPriority) {
+    activityLogs.push(
+      recordActivity({
+        actorId: currentUser._id,
+        action: 'issue_priority_changed',
+        entityType: 'issue',
+        entityId: issue._id,
+        metadata: { from: prevPriority, to: updates.priority },
+      })
+    );
+  }
+  const nextAssigneeId = getIdString(updated.assignee);
+  if (updates.assignee !== undefined && nextAssigneeId !== prevAssigneeId) {
+    activityLogs.push(
+      recordActivity({
+        actorId: currentUser._id,
+        action: nextAssigneeId ? 'issue_assigned' : 'issue_unassigned',
+        entityType: 'issue',
+        entityId: issue._id,
+        metadata: { assigneeName: updated.assignee?.name || null },
+      })
+    );
+  }
+  if (
+    activityLogs.length === 0 &&
+    (updates.title !== undefined ||
+      updates.description !== undefined ||
+      updates.type !== undefined ||
+      updates.dueDate !== undefined)
+  ) {
+    activityLogs.push(
+      recordActivity({
+        actorId: currentUser._id,
+        action: 'issue_updated',
+        entityType: 'issue',
+        entityId: issue._id,
+        metadata: { title: updated.title },
+      })
+    );
+  }
+  if (activityLogs.length > 0) {
+    await Promise.all(activityLogs);
+  }
+
   return formatIssue(updated);
 };
 
@@ -247,5 +319,6 @@ export const deleteIssue = async (issueId, currentUser) => {
     throw new AppError('Only the issue reporter, project owner, or an admin can delete this issue.', 403);
   }
 
+  await Comment.deleteMany({ issue: issue._id });
   await Issue.deleteOne({ _id: issue._id });
 };

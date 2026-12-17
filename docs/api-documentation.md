@@ -104,6 +104,15 @@ All `/api/v1/issues` endpoints require authentication (`Authorization: Bearer <t
 
 Protected. Returns workspace summary counts (`totalProjects`, `totalIssues`, `openIssues`, `inProgressIssues`, `resolvedIssues`), `statusDistribution`, `priorityDistribution`, `projectSummaries`, and `recentIssues` scoped to the user's accessible projects.
 
+## Comments & Activity
+
+All endpoints require authentication (`Authorization: Bearer <token>`) and project access.
+
+- `GET /api/v1/issues/:issueId/comments` — List comments for an issue chronologically.
+- `POST /api/v1/issues/:issueId/comments` — Add a comment (`content`) and log `comment_added` activity.
+- `DELETE /api/v1/issues/:issueId/comments/:commentId` — Delete a comment (author, project owner, or admin only).
+- `GET /api/v1/activity` — List activity logs. Supports `?entityType=`, `?entityId=`, `?page=`, `?limit=`.
+
 ## Error Response Format
 
 Unmatched routes and operational errors return a consistent JSON structure:

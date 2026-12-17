@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, MessageSquare, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react';
 import {
   Button,
   Card,
@@ -9,7 +9,6 @@ import {
   CardHeader,
   CardTitle,
   ConfirmDialog,
-  EmptyState,
   ErrorMessage,
   LoadingSpinner,
   Select,
@@ -19,6 +18,8 @@ import {
   IssueStatusBadge,
   IssueTypeBadge,
 } from '../../components/issues/IssueBadges';
+import { IssueComments } from '../../components/issues/IssueComments';
+import { IssueActivityTimeline } from '../../components/issues/IssueActivityTimeline';
 import { IssueFormModal } from '../../components/issues/IssueFormModal';
 import { ISSUE_PRIORITY_OPTIONS, ISSUE_STATUS_OPTIONS } from '../../constants/issues';
 import { useAuth } from '../../hooks/useAuth';
@@ -39,6 +40,7 @@ export function IssueDetailPage() {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [activityRefreshKey, setActivityRefreshKey] = useState(0);
 
   const fetchIssue = useCallback(async () => {
     setLoading(true);
@@ -84,6 +86,7 @@ export function IssueDetailPage() {
     try {
       const updated = await issueService.updateIssue(id, { [field]: value || null });
       setIssue(updated);
+      setActivityRefreshKey((k) => k + 1);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update issue.');
     } finally {
@@ -94,6 +97,7 @@ export function IssueDetailPage() {
   const handleEditSubmit = async (payload) => {
     const updated = await issueService.updateIssue(id, payload);
     setIssue(updated);
+    setActivityRefreshKey((k) => k + 1);
   };
 
   const handleDelete = async () => {
@@ -182,11 +186,13 @@ export function IssueDetailPage() {
             </CardContent>
           </Card>
 
-          <EmptyState
-            icon={MessageSquare}
-            title="Comments & Activity coming in Phase 6"
-            description="Team discussions and issue change history will appear here."
+          <IssueComments
+            issueId={issue.id}
+            projectOwnerId={issue.project?.owner}
+            onCommentAdded={() => setActivityRefreshKey((k) => k + 1)}
           />
+
+          <IssueActivityTimeline issueId={issue.id} refreshKey={activityRefreshKey} />
         </div>
 
         <Card className="h-fit">
