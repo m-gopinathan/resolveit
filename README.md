@@ -75,6 +75,27 @@ npm run lint:client   # ESLint check
 npm run build:client  # Vite production build
 ```
 
+## Testing & Known Limitations
+
+### Automated Test Coverage
+- **Backend (`npm run test:server`):** `8` test files, `41` passing tests covering health checks, authentication/JWT, project CRUD & membership authorization, issue CRUD/filtering/pagination, dashboard aggregations, comments & activity logging, notifications, and security headers/error handling.
+- **Frontend (`npm run test:client`):** `3` test files, `9` passing tests covering reusable UI components (`Button`, `Input`, `Badge`, `EmptyState`, `ErrorMessage`, `ConfirmDialog`, `Pagination`), `IssueFormModal`, and `LoginPage`.
+- **Lint & Build:** ESLint passes with 0 errors/warnings; Vite production build splits `react-vendor` and `charts` chunks cleanly.
+
+### Known Limitations
+- Backend unit/integration tests mock Mongoose models for fast, deterministic execution; live database behavior is verified separately against MongoDB Atlas.
+- The backend is hosted on Render's free tier, so the first API request after inactivity may experience a ~30–50 second cold start.
+- Notifications are in-app only (no external email/push delivery in this release).
+
+## Demonstration & Screenshots
+
+- **Live Application:** [https://resolveit-rouge.vercel.app](https://resolveit-rouge.vercel.app)
+- **API Health Endpoint:** [https://resolveit-ale7.onrender.com/api/v1/health](https://resolveit-ale7.onrender.com/api/v1/health)
+
+## Code0 Usage Experience
+
+Code0 development activities and independent review notes are documented in [docs/CodeZeroUsage.md](docs/CodeZeroUsage.md).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md)
