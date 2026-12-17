@@ -1,15 +1,12 @@
 import { Navigate, Outlet } from 'react-router-dom';
+import { LoadingSpinner } from '../components/common';
 import { useAuth } from '../hooks/useAuth';
 
 export function PublicRoute() {
   const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-sm text-slate-600">Loading...</p>
-      </div>
-    );
+    return <LoadingSpinner fullPage label="Loading..." />;
   }
 
   if (isAuthenticated) {

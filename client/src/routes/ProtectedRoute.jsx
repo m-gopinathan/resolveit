@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { LoadingSpinner } from '../components/common';
 import { useAuth } from '../hooks/useAuth';
 
 export function ProtectedRoute() {
@@ -6,11 +7,7 @@ export function ProtectedRoute() {
   const location = useLocation();
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <p className="text-sm text-slate-600">Verifying session...</p>
-      </div>
-    );
+    return <LoadingSpinner fullPage label="Verifying session..." />;
   }
 
   if (!isAuthenticated) {
